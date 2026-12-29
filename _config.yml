@@ -105,6 +105,11 @@ sitemap:
   tag: false
   category: false
 
+uglify:
+  exclude:
+    - "*.min.js"
+    - "**/third-party/**"
+
 markdown:
   render:
     html: true

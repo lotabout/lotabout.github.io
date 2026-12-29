@@ -36,7 +36,7 @@ toc: true
 自己还给了一把无线版本；再往后想找一把更轻便的键盘，于是换到了现在主力在用的这
 款 [Flake](https://github.com/lever-tech/flake)：
 
-{% asset_img flake_studio_clean.png Flake Keyboard %}
+{% asset_img flake_studio_clean.jpg Flake Keyboard %}
 
 ## 58 键够不够
 
