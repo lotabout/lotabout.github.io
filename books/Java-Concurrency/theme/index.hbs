@@ -20,7 +20,11 @@
         <meta name="theme-color" content="#ffffff" />
 
         {{#if favicon_svg}}
-        <link rel="icon" href="{{ path_to_root }}favicon.svg">
+        <link rel="icon" type="image/svg+xml" href="{{ path_to_root }}favicon.svg">
+        {{else}}
+        <link rel="icon" href="/favicon.ico" sizes="32x32">
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         {{/if}}
         {{#if favicon_png}}
         <link rel="shortcut icon" href="{{ path_to_root }}favicon.png">
@@ -50,7 +54,22 @@
 
         {{#if mathjax_support}}
         <!-- MathJax -->
-        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+        <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            },
+            chtml: {
+                fontURL: '/js/third-party/mathjax/output/chtml/fonts/woff-v2'
+            }
+        };
+        </script>
+        <script defer src="/js/third-party/mathjax/tex-chtml-full.min.js"></script>
         {{/if}}
     </head>
     <body>
@@ -187,7 +206,6 @@
                         {{{ content }}}
 
                         <hr />
-                        <div id="disqus_thread"></div>
                         <div class="giscus"></div>
                     </main>
 
@@ -302,9 +320,13 @@
         {{#if mathjax_support}}
         <script>
         window.addEventListener('load', function() {
-            MathJax.Hub.Register.StartupHook('End', function() {
+            if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
+                MathJax.startup.promise.then(function() {
+                    window.setTimeout(window.print, 100);
+                });
+            } else {
                 window.setTimeout(window.print, 100);
-            });
+            }
         });
         </script>
         {{else}}
@@ -317,20 +339,52 @@
         {{/if}}
 
         <!-- giscus -->
-        <script src="https://giscus.app/client.js"
-                data-repo="lotabout/lotabout.github.io"
-                data-repo-id="MDEwOlJlcG9zaXRvcnkyMDU1NTQ0Nw=="
-                data-category="Announcements"
-                data-category-id="DIC_kwDOATmmt84ClmcD"
-                data-mapping="pathname"
-                data-strict="0"
-                data-reactions-enabled="0"
-                data-emit-metadata="0"
-                data-input-position="bottom"
-                data-theme="light"
-                data-lang="zh-CN"
-                crossorigin="anonymous"
-                async>
+        <script>
+        (function () {
+            function currentGiscusTheme() {
+                var cls = document.documentElement.classList;
+                return (cls.contains('coal') || cls.contains('navy') || cls.contains('ayu')) ? 'dark' : 'light';
+            }
+
+            function syncGiscusTheme() {
+                var iframe = document.querySelector('iframe.giscus-frame');
+                if (!iframe || !iframe.contentWindow) return;
+                iframe.contentWindow.postMessage(
+                    { giscus: { setConfig: { theme: currentGiscusTheme() } } },
+                    'https://giscus.app'
+                );
+            }
+
+            var s = document.createElement('script');
+            s.src = 'https://giscus.app/client.js';
+            s.setAttribute('data-repo', 'lotabout/lotabout.github.io');
+            s.setAttribute('data-repo-id', 'MDEwOlJlcG9zaXRvcnkyMDU1NTQ0Nw==');
+            s.setAttribute('data-category', 'Announcements');
+            s.setAttribute('data-category-id', 'DIC_kwDOATmmt84ClmcD');
+            s.setAttribute('data-mapping', 'pathname');
+            s.setAttribute('data-strict', '0');
+            s.setAttribute('data-reactions-enabled', '0');
+            s.setAttribute('data-emit-metadata', '0');
+            s.setAttribute('data-input-position', 'bottom');
+            s.setAttribute('data-theme', currentGiscusTheme());
+            s.setAttribute('data-lang', 'zh-CN');
+            s.setAttribute('data-loading', 'lazy');
+            s.crossOrigin = 'anonymous';
+            s.async = true;
+            document.body.appendChild(s);
+
+            var themeList = document.getElementById('theme-list');
+            if (themeList) {
+                themeList.addEventListener('click', function () {
+                    setTimeout(syncGiscusTheme, 0);
+                });
+            }
+            window.addEventListener('message', function (event) {
+                if (event.origin === 'https://giscus.app') {
+                    syncGiscusTheme();
+                }
+            }, { once: true });
+        })();
         </script>
 
     </div>

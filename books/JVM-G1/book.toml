@@ -10,7 +10,9 @@ command = "mdbook-fix-cjk-spacing"
 
 [output.html]
 mathjax-support = true
-google-analytics = "UA-39956831-2"
+# google-analytics = "UA-39956831-2"
+preferred-dark-theme = "coal"
+copy-fonts = false
 additional-css = ["css/lotabout.css"]
 
 [output.html.search]
