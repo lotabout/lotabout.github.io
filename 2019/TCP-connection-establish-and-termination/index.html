@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta http-equiv="content-type" content="text/html; charset=utf-8"><meta content="width=device-width,initial-scale=1" name="viewport"><meta content="yes" name="apple-mobile-web-app-capable"><meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"><meta content="telephone=no" name="format-detection"><meta name="description" content="最近在学习 HTTP 长连接，发现需要复习一些 TCP 连接的建立、关闭的过程，做些笔记。"><link rel="stylesheet" type="text/css" href="/css/normalize.css"><link rel="stylesheet" type="text/css" href="/css/highlight.css"><link rel="stylesheet" type="text/css" href="/css/noise.css"><title>复习：TCP 三次握手、四次挥手 | 三点水</title><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/atom+xml" href="/atom.xml"><meta name="generator" content="Hexo 7.1.1"></head><body><header class="wrapper header"><div class="blog-title"><a class="title" id="logo" href="/"><img class="logo-icon" src="/favicon.svg" onerror="this.onerror=null;this.src='/favicon.ico'" alt="" width="24" height="24"><span class="logo-text">三点水</span></a></div><input id="menu" type="checkbox"><label id="toggle-menu" for="menu" aria-label="Toggle navigation" onclick><span class="menu-icon"></span></label><nav class="nav-items"><a class="sidebar-nav-item" href="/">Home</a><a class="sidebar-nav-item" href="/archives">Tags</a><a class="sidebar-nav-item" href="/books">Books</a><a class="sidebar-nav-item" href="/about">About</a></nav></header><main class="wrapper main-container"><article class="post-article"><header class="post-header"><h1 class="post-title">复习：TCP 三次握手、四次挥手</h1><div class="post-meta"><time class="post-time" datetime="2019-09-26T07:48:50.000Z">2019-09-26</time><span class="meta-sep">·</span><span class="post-word-count">1,126 字</span><span class="meta-sep">·</span><span class="post-reading-time">约 3 分钟</span><span class="meta-sep">·</span><div class="post-tags"><a class="post-tag-noise-link" href="/tags/handshake/" rel="tag">handshake</a><a class="post-tag-noise-link" href="/tags/header/" rel="tag">header</a><a class="post-tag-noise-link" href="/tags/tcp/" rel="tag">tcp</a></div></div></header><nav class="post-toc-inline" aria-label="目录"><details class="toc"><summary class="toc-accordion">目录</summary><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#tcp-%E6%8A%A5%E6%96%87%E5%A4%B4"><span class="toc-text">TCP 报文头</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B"><span class="toc-text">三次握手</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B"><span class="toc-text">四次挥手</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E8%BD%AC%E6%8D%A2"><span class="toc-text">状态转换</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83"><span class="toc-text">参考</span></a></li></ol></details></nav><div class="post-body-wrap"><aside class="post-toc-sidebar" aria-label="目录"><div class="toc-bars" aria-hidden="true"><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span></div><div class="toc-popover"><div class="toc-title">目录</div><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#tcp-%E6%8A%A5%E6%96%87%E5%A4%B4"><span class="toc-text">TCP 报文头</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E6%AC%A1%E6%8F%A1%E6%89%8B"><span class="toc-text">三次握手</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E6%AC%A1%E6%8C%A5%E6%89%8B"><span class="toc-text">四次挥手</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E8%BD%AC%E6%8D%A2"><span class="toc-text">状态转换</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83"><span class="toc-text">参考</span></a></li></ol></div></aside><div class="post-content"><p>最近在学习 HTTP 长连接，发现需要复习一些 TCP 连接的建立、关闭的过程，做些笔记。</p>
+<h2 id="tcp-报文头"><a class="header-anchor" href="#tcp-报文头"></a>TCP 报文头</h2>
+<p>先来看看 TCP 报文头的格式：</p>
+<img src="/2019/TCP-connection-establish-and-termination/TCP-header.svg" class="" title="TCP Header" loading="lazy" decoding="async">
+<ul>
+<li>source port/destination port 分别代表源端口和目标端口</li>
+<li>sequence/acknowledge number 用来标记发送和接收的字节数</li>
+<li>data offset 占 4 位，代表报文头中的字(32位)数，如果没有 options，则为固定值5</li>
+<li>Flags，共 9 位
+<ul>
+<li>NS、CWR、ECE、URG，不懂</li>
+<li>ACK，设置了后表示 acknowledge 字段生效</li>
+<li>PSH，要求将缓存的数据推送给接收方</li>
+<li>RST，重置连接，比如接收方已经关闭连接，收到迟到的报文，则会重置报文</li>
+<li>SYN，三次握手第一次，代表同步 sequence number</li>
+<li>FIN，四次挥手时的结束报文</li>
+</ul>
+</li>
+<li>Window size，拥塞控制中的窗口大小</li>
+<li>Checksum，校验码，用于传输检测过程中的错误</li>
+<li>Urgent pointer，不懂</li>
+<li>Options，一般在三次握手、四次挥手中用到。不懂</li>
+</ul>
+<h2 id="三次握手"><a class="header-anchor" href="#三次握手"></a>三次握手</h2>
+<p>三次握手过程为：</p>
+<ol>
+<li>客户端随机生成一个 sequence number，并发送 SYN 报文到服务端，请求连接</li>
+<li>服务端发送 SYN＋ACK，在应答请求的同时，也随机生成一个 sequence id，请求同步</li>
+<li>客户端应答，服务端收到应答后双方建立连接。</li>
+</ol>
+<img src="/2019/TCP-connection-establish-and-termination/3-way-handshake.svg" class="" title="3-Way-Handshake" loading="lazy" decoding="async">
+<p>正如 SYN 标志的含义，三次握手的过程在建立连接的过程中完成了自身初始 sequence
+number 的同步。使用随机生成的 sequence number 是为了防止在网络中滞后的报文影响新建立的连接。</p>
+<p>三次握手的重要问题是：为什么要三次？因为信道不可靠。考虑两次握手。假设客户端发送的第一个 SYN 在网络中滞留了，客户端因此重发 SYN 并建立连接，使用直到释放。此时滞留的第一个 SYN 终于到了，根据两次握手的规则，服务端直接进入 <code>ESTABLISHED</code>
+状态，而此时客户端根本没有连接，不会理会服务端发送的报文，白白浪费了服务端的资源。</p>
+<p>事实上，只要信道不可靠，双方永远都没有办法确认对方知道自己将要进入连接状态。例如三次握手，最后一次 ACK 如果丢失，则只有客户端进入连接状态。四次、五次、多少次握手都有类似问题，三次其实是理论和实际的一个权衡。</p>
+<h2 id="四次挥手"><a class="header-anchor" href="#四次挥手"></a>四次挥手</h2>
+<p>要断开连接需要“四次挥手”，可以由客户端发起，也可以由服务端发起，步骤如下：</p>
+<ol>
+<li>发起方发送 FIN 报文，代表断开连接</li>
+<li>接收方响应 ACK 报文，并在自己发送完未处理的报文后发送 FIN 报文</li>
+<li>发起方接收 ACK 报文后等待接收方的 FIN 报文，收到后发送 ACK 报文，自己进入
+TIME_WAIT 状态，等待 2MSL 后关闭连接</li>
+<li>接收方收到 ACK 报文，关闭连接</li>
+</ol>
+<img src="/2019/TCP-connection-establish-and-termination/4-way-handshake.svg" class="" title="4-Way-Handshake" loading="lazy" decoding="async">
+<p>为什么需要 4 次挥手？一般会说因为连接是双方的，每一方关闭连接时需要 FIN+ACK。因此一共 4 次。而从上图来看，主要是因为接收方发送 ACK 和发送 FIN 之间可能有间隔，接收方需要等待应用程序处理结束后发送 FIN 报文。如果 ACK+FIN 一起发送，则就变成三次挥手了。</p>
+<p>在做短连接做压测的时候经常会出现大量端口处理 <code>TIME_WAIT</code> 状态，导致无端口可用。为什么需要这个状态？</p>
+<ol>
+<li>防止滞后的报文被后续建立的连接接收，因此结束连接前先等待 2MSL 的时间。（MSL
+是最大的报文存活时间，一来一回可以认为与上次连接相关的报文都不在网络中了）</li>
+<li>确保接收方已经正确关闭连接，考虑发起方最后一次 ACK 滞留，则接收方一直处于
+<code>LAST_ACK</code> 状态，而不会关闭连接。那么此时发送方重新建立连接 SYN，则由于序列号不同，处于 <code>LAST_ACK</code> 的接收方会响应 <code>RST</code> 报文。即连接未正确关闭导致后续连接无法建立。</li>
+</ol>
+<h2 id="状态转换"><a class="header-anchor" href="#状态转换"></a>状态转换</h2>
+<p>附一张状态转换图作为参考：</p>
+<img src="/2019/TCP-connection-establish-and-termination/Tcp_state_diagram_fixed_new.svg" class="" title="TCP State Diagram" loading="lazy" decoding="async">
+<h2 id="参考"><a class="header-anchor" href="#参考"></a>参考</h2>
+<ul>
+<li><a href="http://intronetworks.cs.luc.edu/current/html/tcp.html">http://intronetworks.cs.luc.edu/current/html/tcp.html</a></li>
+<li><a href="https://vincent.bernat.ch/en/blog/2014-tcp-time-wait-state-linux">https://vincent.bernat.ch/en/blog/2014-tcp-time-wait-state-linux</a> 对
+TIME_WAIT 有细致的讲解</li>
+<li><a href="https://en.wikipedia.org/wiki/Transmission_Control_Protocol">https://en.wikipedia.org/wiki/Transmission_Control_Protocol</a> 维基百科，依旧是你最好的朋友</li>
+<li><a href="http://blog.qiusuo.im/blog/2014/03/19/tcp-timeout/">http://blog.qiusuo.im/blog/2014/03/19/tcp-timeout/</a> TCP 中的各种超时</li>
+</ul>
+</div></div></article><nav class="post-nav" aria-label="Post navigation"><div class="post-nav-item post-nav-prev"><a href="/2019/QQA-where-do-spring-boot-s-unpacked-jars-goes/"><span class="post-nav-label">← 上一篇</span><span class="post-nav-title">QQA: /tmp 目录下的 spring-boot-libs 是什么</span></a></div><div class="post-nav-item post-nav-next"><a href="/2019/Things-about-keepalive/"><span class="post-nav-label">下一篇 →</span><span class="post-nav-title">HTTP keep-alive 二三事</span></a></div></nav><section class="post-comment"><div id="giscus_thread"></div><script src="https://giscus.app/client.js" data-repo="lotabout/lotabout.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkyMDU1NTQ0Nw==" data-category="Announcements" data-category-id="DIC_kwDOATmmt84ClmcD" data-mapping="pathname" data-strict="0" data-reactions-enabled="0" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async>
+</script></section></main><footer class="wrapper footer"><div class="footer-content">© 2026 <a href="/" rel="nofollow">三点水</a> · Powered by <a rel="nofollow" target="_blank" href="https://hexo.io">Hexo</a> &amp; <a target="_blank" href="https://github.com/lotabout/hexo-theme-noise">noise</a></div><div class="social"><a href="mailto:lotabout@gmail.com" target="_blank" aria-label="email"><svg width="16" height="16" viewbox="0 0 1792 1792" fill="currentColor" aria-hidden="true"><path d="M1664 1504v-768q-32 36 -69 66q-268 206 -426 338q-51 43 -83 67t-86.5 48.5t-102.5 24.5h-1h-1q-48 0 -102.5 -24.5t-86.5 -48.5t-83 -67q-158 -132 -426 -338q-37 -30 -69 -66v768q0 13 9.5 22.5t22.5 9.5h1472q13 0 22.5 -9.5t9.5 -22.5zM1664 453v-11v-13.5t-0.5 -13t-3 -12.5t-5.5 -9t-9 -7.5t-14 -2.5h-1472q-13 0 -22.5 9.5t-9.5 22.5q0 168 147 284q193 152 401 317q6 5 35 29.5t46 37.5t44.5 31.5t50.5 27.5t43 9h1h1q20 0 43 -9t50.5 -27.5t44.5 -31.5t46 -37.5t35 -29.5q208 -165 401 -317q54 -43 100.5 -115.5t46.5 -131.5zM1792 416v1088q0 66 -47 113t-113 47h-1472q-66 0 -113 -47t-47 -113v-1088q0 -66 47 -113t113 -47h1472q66 0 113 47t47 113z"></path></svg></a><a href="https://github.com/lotabout" target="_blank" aria-label="github"><svg width="13.71" height="16" viewbox="0 0 1536 1792" fill="currentColor" aria-hidden="true"><path d="M1536 896q0 251 -146.5 451.5t-378.5 277.5q-27 5 -39.5 -7t-12.5 -30v-211q0 -97 -52 -142q57 -6 102.5 -18t94 -39t81 -66.5t53 -105t20.5 -150.5q0 -121 -79 -206q37 -91 -8 -204q-28 -9 -81 11t-92 44l-38 24q-93 -26 -192 -26t-192 26q-16 -11 -42.5 -27t-83.5 -38.5t-86 -13.5q-44 113 -7 204q-79 85 -79 206q0 85 20.5 150t52.5 105t80.5 67t94 39t102.5 18q-40 36 -49 103q-21 10 -45 15t-57 5t-65.5 -21.5t-55.5 -62.5q-19 -32 -48.5 -52t-49.5 -24l-20 -3q-21 0 -29 4.5t-5 11.5t9 14t13 12l7 5q22 10 43.5 38t31.5 51l10 23q13 38 44 61.5t67 30t69.5 7t55.5 -3.5l23 -4q0 38 0.5 89t0.5 54q0 18 -13 30t-40 7q-232 -77 -378.5 -277.5t-146.5 -451.5q0 -209 103 -385.5t279.5 -279.5t385.5 -103t385.5 103t279.5 279.5t103 385.5z"></path></svg></a><a href="/atom.xml" target="_blank" aria-label="rss"><svg width="12.57" height="16" viewbox="0 0 1408 1792" fill="currentColor" aria-hidden="true"><path d="M384 1344q0 80 -56 136t-136 56t-136 -56t-56 -136t56 -136t136 -56t136 56t56 136zM896 1467q2 28 -17 48q-18 21 -47 21h-135q-25 0 -43 -16.5t-20 -41.5q-22 -229 -184.5 -391.5t-391.5 -184.5q-25 -2 -41.5 -20t-16.5 -43v-135q0 -29 21 -47q17 -17 43 -17h5q160 13 306 80.5t259 181.5q114 113 181.5 259t80.5 306zM1408 1469q2 27 -18 47q-18 20 -46 20h-143q-26 0 -44.5 -17.5t-19.5 -42.5q-12 -215 -101 -408.5t-231.5 -336t-336 -231.5t-408.5 -102q-25 -1 -42.5 -19.5t-17.5 -43.5v-143q0 -28 20 -46q18 -18 44 -18h3q262 13 501.5 120t425.5 294q187 186 294 425.5t120 501.5z"></path></svg></a></div></footer><script defer="defer" src="/js/enhance.js"></script><script async src="https://www.googletagmanager.com/gtag/js?id=#{theme.google_analytics}"></script><script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'UA-39956831-2');</script></body></html>

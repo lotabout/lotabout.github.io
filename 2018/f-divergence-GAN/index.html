@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta http-equiv="content-type" content="text/html; charset=utf-8"><meta content="width=device-width,initial-scale=1" name="viewport"><meta content="yes" name="apple-mobile-web-app-capable"><meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"><meta content="telephone=no" name="format-detection"><meta name="description" content="&lt;p&gt;f-divergence GAN 是对 GAN 框架的理论统一，本文学习过程中的一些笔记，包括基本公式的推导和重要概念的理解。&lt;/p&gt;
+&lt;p&gt;学习资料是李宏毅老师 &lt;a href=&quot;https://www.youtube.com/watch?v=KSN4QYgAtao&amp;amp;lc=z13kz1nqvuqsipqfn23phthasre4evrdo&quot;&gt;关于 WGAN 的教学视频
+&lt;/a&gt;
+视频里深入浅出地介绍了许多 GAN 的相关知识。不需要太多的数学基础就能听懂，强力推荐。&lt;/p&gt;"><link rel="stylesheet" type="text/css" href="/css/normalize.css"><link rel="stylesheet" type="text/css" href="/css/highlight.css"><link rel="stylesheet" type="text/css" href="/css/noise.css"><title>ƒ-divergence GAN 笔记 | 三点水</title><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/atom+xml" href="/atom.xml"><meta name="generator" content="Hexo 7.1.1"></head><body><header class="wrapper header"><div class="blog-title"><a class="title" id="logo" href="/"><img class="logo-icon" src="/favicon.svg" onerror="this.onerror=null;this.src='/favicon.ico'" alt="" width="24" height="24"><span class="logo-text">三点水</span></a></div><input id="menu" type="checkbox"><label id="toggle-menu" for="menu" aria-label="Toggle navigation" onclick><span class="menu-icon"></span></label><nav class="nav-items"><a class="sidebar-nav-item" href="/">Home</a><a class="sidebar-nav-item" href="/archives">Tags</a><a class="sidebar-nav-item" href="/books">Books</a><a class="sidebar-nav-item" href="/about">About</a></nav></header><main class="wrapper main-container"><article class="post-article"><header class="post-header"><h1 class="post-title">ƒ-divergence GAN 笔记</h1><div class="post-meta"><time class="post-time" datetime="2018-03-29T09:35:18.000Z">2018-03-29</time><span class="meta-sep">·</span><span class="post-word-count">2,449 字</span><span class="meta-sep">·</span><span class="post-reading-time">约 9 分钟</span><span class="meta-sep">·</span><div class="post-tags"><a class="post-tag-noise-link" href="/tags/GAN/" rel="tag">GAN</a><a class="post-tag-noise-link" href="/tags/Machine-Learning/" rel="tag">Machine Learning</a></div></div></header><nav class="post-toc-inline" aria-label="目录"><details class="toc"><summary class="toc-accordion">目录</summary><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#gan-%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%80%9D%E6%83%B3"><span class="toc-text">GAN 的基本思想</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#gan-%E7%9A%84%E7%AE%97%E6%B3%95"><span class="toc-text">GAN 的算法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%C6%92-divergence"><span class="toc-text">ƒ-divergence</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88-d-f-%E5%8F%AF%E4%BB%A5%E8%A1%A1%E9%87%8F%E8%B7%9D%E7%A6%BB%EF%BC%9F"><span class="toc-text">为什么 $D_f$ 可以衡量距离？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E4%BA%9B-%C6%92-divergence"><span class="toc-text">一些 ƒ-divergence</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%C6%92-divergence-%E4%B8%8D%E6%98%AF%E8%B7%9D%E7%A6%BB"><span class="toc-text">ƒ-divergence 不是距离</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#fenchel-conjugate"><span class="toc-text">Fenchel Conjugate</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%C6%92-divergence-%E4%B8%8E-gan"><span class="toc-text">ƒ-divergence 与 GAN</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83"><span class="toc-text">参考</span></a></li></ol></details></nav><div class="post-body-wrap"><aside class="post-toc-sidebar" aria-label="目录"><div class="toc-bars" aria-hidden="true"><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-3"></span><span class="toc-bar toc-bar-level-3"></span><span class="toc-bar toc-bar-level-3"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span></div><div class="toc-popover"><div class="toc-title">目录</div><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#gan-%E7%9A%84%E5%9F%BA%E6%9C%AC%E6%80%9D%E6%83%B3"><span class="toc-text">GAN 的基本思想</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#gan-%E7%9A%84%E7%AE%97%E6%B3%95"><span class="toc-text">GAN 的算法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%C6%92-divergence"><span class="toc-text">ƒ-divergence</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88-d-f-%E5%8F%AF%E4%BB%A5%E8%A1%A1%E9%87%8F%E8%B7%9D%E7%A6%BB%EF%BC%9F"><span class="toc-text">为什么 $D_f$ 可以衡量距离？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E4%BA%9B-%C6%92-divergence"><span class="toc-text">一些 ƒ-divergence</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%C6%92-divergence-%E4%B8%8D%E6%98%AF%E8%B7%9D%E7%A6%BB"><span class="toc-text">ƒ-divergence 不是距离</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#fenchel-conjugate"><span class="toc-text">Fenchel Conjugate</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%C6%92-divergence-%E4%B8%8E-gan"><span class="toc-text">ƒ-divergence 与 GAN</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%8F%E7%BB%93"><span class="toc-text">小结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83"><span class="toc-text">参考</span></a></li></ol></div></aside><div class="post-content"><p>f-divergence GAN 是对 GAN 框架的理论统一，本文学习过程中的一些笔记，包括基本公式的推导和重要概念的理解。</p>
+<p>学习资料是李宏毅老师 <a href="https://www.youtube.com/watch?v=KSN4QYgAtao&amp;lc=z13kz1nqvuqsipqfn23phthasre4evrdo">关于 WGAN 的教学视频
+</a>
+视频里深入浅出地介绍了许多 GAN 的相关知识。不需要太多的数学基础就能听懂，强力推荐。</p>
+<span id="more"></span>
+<h2 id="gan-的基本思想"><a class="header-anchor" href="#gan-的基本思想"></a>GAN 的基本思想</h2>
+<p>有这样一个 GAN 的应用，它能用机器生成 <a href="https://qiita.com/mattya/items/e5bfe5e04b9d2f0bbd47">动漫头像</a>。我们需要事先收集一些人类画师画的动漫头像，它们可以认为是图像空间(image page)里的某个分布 $P_{data}$。之后我们会尝试训练一个生成器 G，它能以随机噪声 $z$ 为输入，生成动漫头像，我们认为生成的头像满足分布 $P_G$。而训练的目标就是让 $P_G$
+尽可能地接近 $P_{data}$。换言之，我们希望机器生成的头像尽可能像人画出来的。</p>
+<p><img src="https://blog.openai.com/content/images/2017/02/gen_models_diag_2.svg" alt="GAN Model" loading="lazy" decoding="async">
+(图片来源：<a href="https://blog.openai.com/generative-models/">https://blog.openai.com/generative-models/</a>)</p>
+<p>理论上，如果我们有完美的 loss 函数，则训练生成器 G 和普通的神经网络没有任何区别。很可惜，我们并没有办法真正求出 $P_{data}$ 和 $P_G$，也因此我们不可能找到一个完美的 loss 函数来衡量“$P_{data}$ 与 $P_G$ 是否接近”。于是 GAN 的想法是，我们再训练一个判别器(Discriminator) 来尽量近似这个完美的 loss 函数。GAN 的基本结构如下：</p>
+<img src="/2018/f-divergence-GAN/GAN.svg" class="" title="GAN Model" loading="lazy" decoding="async">
+<p>为了训练判别器 D，我们需要有正样本（动漫头像），也需要有负样本（非动漫头像）。正样本已经收集完毕，负样本哪里来呢？这就是 GAN 犀利的地方，它用生成器 G 生成的数据来作为负样本，用于训练判别器 D。而后我们得到一个更好的判别器 D 后，再用这个新的判别器 D 作为 loss 函数来训练 G 。于是我们能得到更好的生成器 G 以及判别器 D。</p>
+<h2 id="gan-的算法"><a class="header-anchor" href="#gan-的算法"></a>GAN 的算法</h2>
+<p>算法的伪代码如下：</p>
+<ul>
+<li>初始化 D, G 的参数 $\theta_d$ 和 $\theta_g$</li>
+<li>每一个迭代中：
+<ul>
+<li>从真实数据的分布 $P_{data}(x)$ 中采样 $m$ 个样本 $\{x^1, x^2, \dots, x^m\}$</li>
+<li>从先验的噪声分布 $P_{prior}(z)$ 中采样 $m$ 个样本 $\{z^1, z^2, \dots, z^m\}$</li>
+<li>将噪声输入生成器 G，生成样本 $\{\tilde{x}^1, \tilde{x}^2, \dots, \tilde{x}^m\}, \tilde{x}^i = G(z^i)$</li>
+<li>更新判别器 D 的参数，即最大化：
+<ul>
+<li>$\tilde{V} = \frac{1}{m}\sum_{i=1}^m{\log D(x^i)} + \frac{1}{m}\sum_{i=1}^m{\log (1-D(\tilde{x}^i))}$</li>
+<li>$\theta_d\leftarrow\theta_d+\eta\nabla\tilde{V}(\theta_d)$</li>
+</ul>
+</li>
+<li>从先验的噪声分布 $P_{prior}(z)$ 中 <strong>再</strong> 采样 $m$ 个样本 $\{z^1, z^2, \dots, z^m\}$</li>
+<li>更新生成器 D 的参数，即最小化：
+<ul>
+<li>$\require{cancel}\tilde{V} = \cancel{\frac{1}{m}\sum_{i=1}^m\log D(x^i)} + \frac{1}{m}\sum_{i=1}^m\log (1-D(G(z^i)))$</li>
+<li>$\theta_d\leftarrow\theta_d-\eta\nabla\tilde{V}(\theta_d)$</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>这里的疑问是，为什么要最大化 $\tilde{V}$ 呢？换成其它的 $\tilde{V}$ 行不行？其实 ƒ-divergence GAN 就是要告诉我们，这么设计 $\tilde{V}$ 是有道理的，并且换成其它的 ƒ-divergence 也没有问题。</p>
+<h2 id="ƒ-divergence"><a class="header-anchor" href="#ƒ-divergence"></a>ƒ-divergence</h2>
+<blockquote>
+<p>In probability theory, an <a href="https://en.wikipedia.org/wiki/F-divergence">ƒ-divergence</a> is a function
+$D_f(P||Q)$ that measures the difference between two probability
+distributions $P$ and $Q$. It
+helps the intuition to think of the divergence as an average, weighted by
+the function f, of the odds ratio given by $P$ and $Q$.</p>
+</blockquote>
+<p>给定两个分布 $P$ 和 $Q$，$p(x)$ 和 $q(x)$ 分别为对应样本的概率，ƒ-divergence 是一个这样的函数：</p>
+<p>$$D_f(P||Q)=\int_xq(x)f(\frac{p(x)}{q(x)})dx$$</p>
+<p>其中 $f$ 可以认为是 $D_f(P||Q)$ 的超参数，我们要求 $f$ 满足两点：(a) $f$ 是凸函数 (b) $f(1) = 0$</p>
+<h3 id="为什么-d-f-可以衡量距离？"><a class="header-anchor" href="#为什么-d-f-可以衡量距离？"></a>为什么 $D_f$ 可以衡量距离？</h3>
+<p>如果 $P = Q$，则 $D_f(P||Q) = 0$。证明很简单，我们知道 $f(1) = 0$，所以当 $p(x) = q(x)$ 时，有：</p>
+<p>$$D_f(P||Q)=\int_xq(x)\underbrace{f(\overbrace{\frac{p(x)}{q(x)}}^{=1})}_{=0}dx=0$$</p>
+<p>而如果 $P \neq Q$，有 $D_f(P||Q) &gt; 0$。由于 $f$ 是凸函数，所以有：</p>
+<p>$$
+\require{cancel}
+\begin{eqnarray}
+D_f(P||Q) &amp;=&amp; \int_xq(x)f(\frac{p(x)}{q(x)})dx \\
+&amp;\ge&amp; f(\int_x\cancel{q(x)}\frac{p(x)}{\cancel{q(x)}}dx)=f(1)=0
+\end{eqnarray}
+$$</p>
+<p>因此，我们可以用 ƒ-divergence 来衡量两个分布的距离，如果两个分布相同，则 ƒ
+-divergence 为 0，而若分布不同，则 ƒ-divergence 大于 0。</p>
+<h3 id="一些-ƒ-divergence"><a class="header-anchor" href="#一些-ƒ-divergence"></a>一些 ƒ-divergence</h3>
+<p>这里介绍的这些 divergence 我不知道是干什么用的。从应用的角度来说，似乎不明白也没什么关系。</p>
+<p>当取 $f(x) = x \log x$ 时，我们就得到了 <a href="https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence">KL divergence</a>：</p>
+<p>$$D_f(P||Q)=\int_x q(x)\frac{p(x)}{q(x)}\log(\frac{p(x)}{q(x)})dx=\int_xp(x)\log(\frac{p(x)}{q(x)})dx$$</p>
+<p>取 $f(x) = - \log x$ 时，我们就得到了 reverse KL-divergence:</p>
+<p>$$D_f(P||Q)=\int_xq(x)(-\log(\frac{p(x)}{q(x)}))dx=\int_xq(x)\log(\frac{q(x)}{p(x)})dx$$</p>
+<p>而取 $f(x) = (x-1)^2$ 时，得到的是 Chi Square divergence:</p>
+<p>$$D_f(P||Q)=\int_x q(x)(\frac{p(x)}{q(x)}-1)^2dx = \int_x\frac{(p(x)-q(x))^2}{q(x)}dx$$</p>
+<h3 id="ƒ-divergence-不是距离"><a class="header-anchor" href="#ƒ-divergence-不是距离"></a>ƒ-divergence 不是距离</h3>
+<p>很重要的一点 f-divergence 不是“距离”
+(<a href="https://en.wikipedia.org/wiki/Metric_(mathematics)">metric</a>)，因为距离需要满足四个条件：</p>
+<ol>
+<li>$d(x, y) \ge 0$ 非负性</li>
+<li>$d(x, y) = 0$ 当且仅当 $x = y$</li>
+<li>$d(x, y) = d(y, x)$ 对称性</li>
+<li>$d(x, z) \le d(x, y) + d (y, z)$ 三角不等式</li>
+</ol>
+<p>上面我们看到它满足前两个条件（严格来说 $D_f(P||Q) = 0$ 能不能推出 $P = Q$ 还不知道）。对剩下的条件，不同的 ƒ-divergence 有不同的情况。</p>
+<p>例如 KL divergence 并不满足后对称性： $D_f(P||Q) \ne D_f(Q||P)$，也不满足三角不等式。证明我是肯定不会的，大家参考 <a href="https://en.wikipedia.org/wiki/Kullback%E2%80%93Leibler_divergence#Relation_to_metrics">维基百科
+</a>
+。</p>
+<p>而 <a href="https://en.wikipedia.org/wiki/Jensen%E2%80%93Shannon_divergence">Jensen–Shannon (JS)
+Divergence</a>就满足所有条件。一如既往，想看证明，请查看 <a href="http://www.math.ku.dk/~topsoe/ISIT2004JSD.pdf">原论文
+</a>。</p>
+<h2 id="fenchel-conjugate"><a class="header-anchor" href="#fenchel-conjugate"></a>Fenchel Conjugate</h2>
+<p>Conjugate 翻译是“共轭”，不明觉厉。对于每个凸函数，我们都可以 <strong>定义</strong> 一个它的共轭函数：</p>
+<p>$$f^*(t) = \max_{x\in \mathbf{dom}(f)}\{xt-f(x)\}$$</p>
+<p>对于理解 ƒ-divergence GAN 我们只需要知道对于常见常用的 $f$，我们可以定义并求出
+$f^*$ 的表达式就行了。但尝试理解 $f^*$ 涵义对我们还是有帮助的。</p>
+<p>我们看到，当 $x$ 取特定值 $x_0$ 时 $g(t) = x_0t - f(x_0)$ 是一条直线。我们取
+$f(x) = x \log x$，x 取不同值时画出 $g(t)$ 的图像，如下所示：</p>
+<img src="/2018/f-divergence-GAN/conjugate.png" class="" title="Conjugate" loading="lazy" decoding="async">
+<p>注意到 $f^*(t)$ 的定义为当 t 取某个值时，所有 $g(t)$ 的最大值。例如上图中，当 $t = 2$ 时，它与各直线的交点即为 $g(t)$ 的值，所以 $f^*(t)$ 的取值就是图点最高的点的值。</p>
+<p>可以理解为，取不同的 x 值画出无穷多条直线 $g(t)$，这些直线的上边缘（上图红线）就是 $f^*(t)$。</p>
+<p>最后，共轭函数有一个性质： $(f^* )^* = f$，也就是说：</p>
+<p>$$f^*(t) = \max_{x\in \mathbf{dom}(f)}\{xt-f(x)\}
+\Longleftrightarrow
+f(x) = \max_{t\in \mathbf{dom}(f^*)} \{xt-f^*(x)\}$$</p>
+<h2 id="ƒ-divergence-与-gan"><a class="header-anchor" href="#ƒ-divergence-与-gan"></a>ƒ-divergence 与 GAN</h2>
+<p>我们知道，GAN 的目的是训练生成器 G，使其产生的数据分布 $P_G$ 与真实数据的分布
+$P_{data}$ 尽可能小。换言之，如果我们用 ƒ-divergence 来表达 $P_G$ 与
+$P_{data}$ 的差异，则希望最小化 $D_f(P_{data}||P_G)$。注意到：</p>
+<p>\begin{eqnarray}
+D_f(P||Q) &amp;=&amp; \int_xq(x)f(\frac{p(x)}{q(x)})dx \\
+&amp;=&amp; \int_xq(x)\left(\max_{t\in\mathbf{dom}(x^* )} \left\{\frac{p(x)}{q(x)}t-f^*(t)\right\}\right)dx
+\end{eqnarray}</p>
+<p>于是乎，如果我们构造一个函数 $D(x) \in \mathbf{dom}(f^*)$，输入为 $x$，输出为
+$t$，则我们可以把上式的 $t$ 用 $D(x)$ 替代。但由于函数 $D$ 输出的 $x$ 不一定能使 $f$ 最大，所以有：</p>
+<p>\begin{eqnarray}
+D_f(P||Q) &amp;\ge&amp; \int_xq(x)\left(\frac{p(x)}{q(x)}D(x)-f^*(D(x))\right)dx \\
+&amp;=&amp; \underbrace{\int_xq(x)D(x)dx - \int_xq(x)f^*(D(x))dx}_{M}
+\end{eqnarray}</p>
+<p>因此，我们可以把求 $D_f(P||Q)$ 转化成一个最优化的问题：</p>
+<p>\begin{eqnarray}
+D_f(P||Q) &amp;\approx&amp; \max_D\int_xp(x)D(x)dx-\int_xq(x)f^*(D(x))dx \\
+&amp;=&amp; \max_D\left\{\underbrace{E_{x\sim P}[D(x)]}_{\text{Samples from P}}
+- \underbrace{E_{x\sim Q}[f^*(D(x))]}_{\text{Samples from Q}} \right\}
+\end{eqnarray}</p>
+<p>上面做了这一系列的转换，归根结底是因为实际总是中，我们并没办法求出 $p(x)$ 或
+$q(x)$，也没有办法穷举所有的 $x$，只能退而求其次求近似解。最终，我们把 GAN 的模型用数学公式表达即为：</p>
+<p>$$
+\begin{align}
+G^*&amp;=\arg\min_GD_f(P_{data}||P_G) \\
+&amp;=\arg\min_G\max_D{E_{x\sim P_{data}}[D(x)]-E_{x\sim P_G}[f^*(D(x))]} \\
+&amp;= \arg\min_G\max_DV(G, D)
+\end{align}
+$$</p>
+<p>当然，上面式子中的 $D$ 和我们在 GAN 模型里的判别器 D 还不一样。而且这个式子和我们之前说的 GAN 算法中的 $\tilde(V)$ 也是不同的。这是因为式子中的 $D$ 需要
+$D(x) \in \mathbf{dom}(f^*)$。所以我们需要选择合适的 $D$ 才能满足上式。这里我就不推导了，大家有兴趣可以看 <a href="https://arxiv.org/pdf/1606.00709.pdf">原文</a>。</p>
+<h2 id="小结"><a class="header-anchor" href="#小结"></a>小结</h2>
+<p>ƒ-divergence GAN 是对 GAN 模型的统一，对任意满足条件的 $f$ 都可以构造一个对应的 GAN。</p>
+<p>GAN 的目的是训练生成器 D 使之生成的数据对应的分布 $P_G$ 与真实数据的分布
+$P_{data}$ 尽可能接近，即最小化 $D_f(P||Q)$。然而我们无法确切算出 $p(x)$ 及
+$q(x)$，因此我们通过 Conjugate 将求 $D_f(P||Q)$ 转变成一个优化问题，于是我们的目标变成找到一个合适的函数 $D$ 来逼近 $D_f(P||Q)$。</p>
+<h2 id="参考"><a class="header-anchor" href="#参考"></a>参考</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=KSN4QYgAtao&amp;lc=z13kz1nqvuqsipqfn23phthasre4evrdo">Improving GAN</a> 李宏毅老师的教学视频，深入浅出</li>
+<li><a href="https://arxiv.org/pdf/1606.00709.pdf">f-GAN: Training Generative Neural Samplers using Variational Divergence Minimization</a> f-GAN 原版论文</li>
+<li><a href="http://friskit.me/2017/07/06/ntu-gan-basic/">再读GAN</a> 对李宏毅老师视频的文字总结，包含对原版 GAN 的数学分析</li>
+<li><a href="http://friskit.me/2017/07/10/ntu-gan-wgan/">再读WGAN</a> 对李宏毅老师视频的文字总结，本文的很多公式的来源</li>
+<li><a href="https://lilianweng.github.io/lil-log/2017/08/20/from-GAN-to-WGAN.html#what-is-the-optimal-value-for-d">From GAN to WGAN</a> 其中对 GAN 的一些问题有很好的阐述</li>
+</ul>
+</div></div></article><nav class="post-nav" aria-label="Post navigation"><div class="post-nav-item post-nav-prev"><a href="/2018/Back-Propagation-Note/"><span class="post-nav-label">← 上一篇</span><span class="post-nav-title">Back Propagation 笔记</span></a></div><div class="post-nav-item post-nav-next"><a href="/2018/WGAN/"><span class="post-nav-label">下一篇 →</span><span class="post-nav-title">WGAN 笔记</span></a></div></nav><script>window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore|dno',
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  chtml: {
+    fontURL: '/js/third-party/mathjax/output/chtml/fonts/woff-v2'
+  }
+};</script><script defer="defer" src="/js/third-party/mathjax/tex-chtml-full.min.js"></script><section class="post-comment"><div id="giscus_thread"></div><script src="https://giscus.app/client.js" data-repo="lotabout/lotabout.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkyMDU1NTQ0Nw==" data-category="Announcements" data-category-id="DIC_kwDOATmmt84ClmcD" data-mapping="pathname" data-strict="0" data-reactions-enabled="0" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async>
+</script></section></main><footer class="wrapper footer"><div class="footer-content">© 2026 <a href="/" rel="nofollow">三点水</a> · Powered by <a rel="nofollow" target="_blank" href="https://hexo.io">Hexo</a> &amp; <a target="_blank" href="https://github.com/lotabout/hexo-theme-noise">noise</a></div><div class="social"><a href="mailto:lotabout@gmail.com" target="_blank" aria-label="email"><svg width="16" height="16" viewbox="0 0 1792 1792" fill="currentColor" aria-hidden="true"><path d="M1664 1504v-768q-32 36 -69 66q-268 206 -426 338q-51 43 -83 67t-86.5 48.5t-102.5 24.5h-1h-1q-48 0 -102.5 -24.5t-86.5 -48.5t-83 -67q-158 -132 -426 -338q-37 -30 -69 -66v768q0 13 9.5 22.5t22.5 9.5h1472q13 0 22.5 -9.5t9.5 -22.5zM1664 453v-11v-13.5t-0.5 -13t-3 -12.5t-5.5 -9t-9 -7.5t-14 -2.5h-1472q-13 0 -22.5 9.5t-9.5 22.5q0 168 147 284q193 152 401 317q6 5 35 29.5t46 37.5t44.5 31.5t50.5 27.5t43 9h1h1q20 0 43 -9t50.5 -27.5t44.5 -31.5t46 -37.5t35 -29.5q208 -165 401 -317q54 -43 100.5 -115.5t46.5 -131.5zM1792 416v1088q0 66 -47 113t-113 47h-1472q-66 0 -113 -47t-47 -113v-1088q0 -66 47 -113t113 -47h1472q66 0 113 47t47 113z"></path></svg></a><a href="https://github.com/lotabout" target="_blank" aria-label="github"><svg width="13.71" height="16" viewbox="0 0 1536 1792" fill="currentColor" aria-hidden="true"><path d="M1536 896q0 251 -146.5 451.5t-378.5 277.5q-27 5 -39.5 -7t-12.5 -30v-211q0 -97 -52 -142q57 -6 102.5 -18t94 -39t81 -66.5t53 -105t20.5 -150.5q0 -121 -79 -206q37 -91 -8 -204q-28 -9 -81 11t-92 44l-38 24q-93 -26 -192 -26t-192 26q-16 -11 -42.5 -27t-83.5 -38.5t-86 -13.5q-44 113 -7 204q-79 85 -79 206q0 85 20.5 150t52.5 105t80.5 67t94 39t102.5 18q-40 36 -49 103q-21 10 -45 15t-57 5t-65.5 -21.5t-55.5 -62.5q-19 -32 -48.5 -52t-49.5 -24l-20 -3q-21 0 -29 4.5t-5 11.5t9 14t13 12l7 5q22 10 43.5 38t31.5 51l10 23q13 38 44 61.5t67 30t69.5 7t55.5 -3.5l23 -4q0 38 0.5 89t0.5 54q0 18 -13 30t-40 7q-232 -77 -378.5 -277.5t-146.5 -451.5q0 -209 103 -385.5t279.5 -279.5t385.5 -103t385.5 103t279.5 279.5t103 385.5z"></path></svg></a><a href="/atom.xml" target="_blank" aria-label="rss"><svg width="12.57" height="16" viewbox="0 0 1408 1792" fill="currentColor" aria-hidden="true"><path d="M384 1344q0 80 -56 136t-136 56t-136 -56t-56 -136t56 -136t136 -56t136 56t56 136zM896 1467q2 28 -17 48q-18 21 -47 21h-135q-25 0 -43 -16.5t-20 -41.5q-22 -229 -184.5 -391.5t-391.5 -184.5q-25 -2 -41.5 -20t-16.5 -43v-135q0 -29 21 -47q17 -17 43 -17h5q160 13 306 80.5t259 181.5q114 113 181.5 259t80.5 306zM1408 1469q2 27 -18 47q-18 20 -46 20h-143q-26 0 -44.5 -17.5t-19.5 -42.5q-12 -215 -101 -408.5t-231.5 -336t-336 -231.5t-408.5 -102q-25 -1 -42.5 -19.5t-17.5 -43.5v-143q0 -28 20 -46q18 -18 44 -18h3q262 13 501.5 120t425.5 294q187 186 294 425.5t120 501.5z"></path></svg></a></div></footer><script defer="defer" src="/js/enhance.js"></script><script async src="https://www.googletagmanager.com/gtag/js?id=#{theme.google_analytics}"></script><script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'UA-39956831-2');</script></body></html>

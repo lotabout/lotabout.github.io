@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta http-equiv="content-type" content="text/html; charset=utf-8"><meta content="width=device-width,initial-scale=1" name="viewport"><meta content="yes" name="apple-mobile-web-app-capable"><meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"><meta content="telephone=no" name="format-detection"><meta name="description" content="&lt;em&gt;EDIT&lt;/em&gt;: Note that I’ve include the full tutorial in the project &lt;a href=&quot;https://github.com/lotabout/write-a-C-interpreter/tree/master/tutorial/en&quot;&gt;write-a-C-interpreter&lt;/a&gt;. Please check that instead."><link rel="stylesheet" type="text/css" href="/css/normalize.css"><link rel="stylesheet" type="text/css" href="/css/highlight.css"><link rel="stylesheet" type="text/css" href="/css/noise.css"><title>Let's Build a C Compiler(0) -- Preface | 三点水</title><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="alternate" type="application/atom+xml" href="/atom.xml"><meta name="generator" content="Hexo 7.1.1"></head><body><header class="wrapper header"><div class="blog-title"><a class="title" id="logo" href="/"><img class="logo-icon" src="/favicon.svg" onerror="this.onerror=null;this.src='/favicon.ico'" alt="" width="24" height="24"><span class="logo-text">三点水</span></a></div><input id="menu" type="checkbox"><label id="toggle-menu" for="menu" aria-label="Toggle navigation" onclick><span class="menu-icon"></span></label><nav class="nav-items"><a class="sidebar-nav-item" href="/">Home</a><a class="sidebar-nav-item" href="/archives">Tags</a><a class="sidebar-nav-item" href="/books">Books</a><a class="sidebar-nav-item" href="/about">About</a></nav></header><main class="wrapper main-container"><article class="post-article"><header class="post-header"><h1 class="post-title">Let's Build a C Compiler(0) -- Preface</h1><div class="post-meta"><time class="post-time" datetime="2016-02-06T09:37:13.000Z">2016-02-06</time><span class="meta-sep">·</span><span class="post-word-count">861 字</span><span class="meta-sep">·</span><span class="post-reading-time">约 4 分钟</span><span class="meta-sep">·</span><div class="post-tags"><a class="post-tag-noise-link" href="/tags/C/" rel="tag">C</a><a class="post-tag-noise-link" href="/tags/compiler/" rel="tag">compiler</a></div></div></header><nav class="post-toc-inline" aria-label="目录"><details class="toc"><summary class="toc-accordion">目录</summary><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#why-compiler-theory"><span class="toc-text">Why Compiler Theory</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#hard-to-understand-hard-to-implement"><span class="toc-text">Hard to understand, hard to implement?</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#original-intention-is-for-self-practicing"><span class="toc-text">Original intention is for self-practicing</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#caution"><span class="toc-text">Caution</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#references"><span class="toc-text">References</span></a></li></ol></details></nav><div class="post-body-wrap"><aside class="post-toc-sidebar" aria-label="目录"><div class="toc-bars" aria-hidden="true"><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span><span class="toc-bar toc-bar-level-2"></span></div><div class="toc-popover"><div class="toc-title">目录</div><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#why-compiler-theory"><span class="toc-text">Why Compiler Theory</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#hard-to-understand-hard-to-implement"><span class="toc-text">Hard to understand, hard to implement?</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#original-intention-is-for-self-practicing"><span class="toc-text">Original intention is for self-practicing</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#caution"><span class="toc-text">Caution</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#references"><span class="toc-text">References</span></a></li></ol></div></aside><div class="post-content"><p><em>EDIT</em>: Note that I’ve include the full tutorial in the project <a href="https://github.com/lotabout/write-a-C-interpreter/tree/master/tutorial/en">write-a-C-interpreter</a>. Please check that instead.</p>
+<p>In “Let’s Build a C Compiler” series, we will build a compiler from scratch
+for C programming language. I hope you will get some understanding of compiler
+construction by the end of this tutorial. At the same time we will build a
+usable compiler of C though some syntaxes are not supported.</p>
+<p>Note that it is actually an Interpreter and can interpret itself. I use the
+word “compiler” because it is more attractive, but we did more than that. Also
+this series is actually written in Chinese in the first place, If you are
+confused by my English, please leave some comments.</p>
+<p>In this very first chapter there will not be any code. If you are those that
+likes code instead of texts, please skip. I’ll talk about the intention of
+this series.</p>
+<h2 id="why-compiler-theory"><a class="header-anchor" href="#why-compiler-theory"></a>Why Compiler Theory</h2>
+<p>What is the most important courses in computer science? I would give “Data
+Structure”, “Algorithm” and “Compiler Theory”. In my point of view,
+understanding <strong>recursion</strong> is the first level for programmers, and <strong>writing
+a compiler</strong> is the next one.</p>
+<p>(Of course, there exists a lot of excellent programmers that don’t write a
+compiler, but at least writing one is a big challenge)</p>
+<p>People used to say that you can write more efficient code if you know how the
+compiler works. But who cares when the modern computers have performance so
+high that we can hardly imagine before? Then why bother with compiler theory?</p>
+<p>Because it is cool!</p>
+<p>OK, admit it, you are still reading mainly because you are curious how far
+would I go with this tutorial. But be careful, it will go quite far.</p>
+<p>No? You just want to know how to build a compiler? OK then… my mistake.</p>
+<h2 id="hard-to-understand-hard-to-implement"><a class="header-anchor" href="#hard-to-understand-hard-to-implement"></a>Hard to understand, hard to implement?</h2>
+<p>I have always been in awe of compiler. So when I went to college and they taught
+compiler theory, I was so enthusiastic! And then… then I quit, because I
+could not understand a single part.</p>
+<p>Normally a course about compiler will cover:</p>
+<ol>
+<li>How to represent syntax (such as BNF, etc.)</li>
+<li>Lexer, with somewhat NFA(nondeterministic finite automata),
+DFA(deterministic finite automata).</li>
+<li>Parser, such as recursive descent, LL(k), LALR, etc.</li>
+<li>Intermediate Languages.</li>
+<li>Code generation.</li>
+<li>Code optimization.</li>
+</ol>
+<p>I believe that most(98%) students will not care anything beyond parser(at
+least in my school). And the most important thing is: we still don’t know how
+to build a compiler! Even after all these theories. The main reason is that
+what “Compiler Theory” try to teach is actually “how to build a parser
+generator”, namely a tool that consumes syntax grammar and generates compiler
+(such as lex/yacc).</p>
+<p>These theories try to taught us how to solve problems in a common way
+automatically. That means once you master them, you are able to deal with all
+kinds of grammars. They are indeed useful in industry. Nevertheless they are
+too powerful and too complicate for students and most programmers. You will be
+convinced if you read the source code of lex/yacc (or flex/bison).</p>
+<p>The good news is, building a compiler is far simpler than you’d ever imagined.
+I won’t lie, it is not easy, but not that hard.</p>
+<h2 id="original-intention-is-for-self-practicing"><a class="header-anchor" href="#original-intention-is-for-self-practicing"></a>Original intention is for self-practicing</h2>
+<p>I saw <a href="https://github.com/rswier/c4">c4</a> on Github. It is a small C
+interpreter which is claimed to be implemented by only 4 functions. The most
+amazing part is that it is bootstrapping (that interpret itself). Also it is
+done with about 500 lines!</p>
+<p>Existing tutorials is either very simple(such as implementing a simple
+calculator) or using automation tools(such as flex/bison). c4 is implemented
+all on its own. The bad thing is that it try to be minimal, so the code is
+quite a mess, hard to understand. So I started a new project that:</p>
+<ol>
+<li>implement a working C compiler(interpreter actually)</li>
+<li>Writing this tutorial to show how to do it.</li>
+</ol>
+<p>c4 is about 500 Lines, it took 1 week for me to re-write it, resulting 1400
+lines including comments. The project is hosted on Github: <a href="https://github.com/lotabout/write-a-C-interpreter">Write a C Interpreter</a></p>
+<p>Note: Almost all logic of this project is taken from c4. So the original
+author(rswier) takes credit.</p>
+<h2 id="caution"><a class="header-anchor" href="#caution"></a>Caution</h2>
+<p>Two major problem I met when I working with this project are:</p>
+<ol>
+<li>boring, there will be codes that are almost identical.</li>
+<li>hard to debug. We don’t have good test cases. On the other hand if the
+output is wrong, I could only follow the generated code all by myself to
+debug.</li>
+</ol>
+<p>So I hope you’ll take out enough time and patience for studying, cause I am
+sure that you will feel a great sense of accomplishment just like I do.</p>
+<h2 id="references"><a class="header-anchor" href="#references"></a>References</h2>
+<ol>
+<li><a href="http://compilers.iecc.com/crenshaw/">Let’s Build a Compiler</a>: a very good
+tutorial of building a compiler for fresh starters.</li>
+<li><a href="http://www.hwaci.com/sw/lemon/">Lemon Parser Generator</a>: the parser
+generator that is used in SQLite. Good to read if you won’t to understand
+compiler theory in code.</li>
+</ol>
+<p>In the end, I am human with a general level, there will be inevitably wrong
+with the articles and codes(also my English). Feel free to correct me!</p>
+<p>Hope you enjoy it.</p>
+</div></div></article><nav class="post-nav" aria-label="Post navigation"><div class="post-nav-item post-nav-prev"><a href="/2016/paradox-of-structure/"><span class="post-nav-label">← 上一篇</span><span class="post-nav-title">结构的悖论</span></a></div><div class="post-nav-item post-nav-next"><a href="/2016/Let-s-Build-a-C-Interpreter-1/"><span class="post-nav-label">下一篇 →</span><span class="post-nav-title">Let's Build a C Compiler (1) -- Design</span></a></div></nav><section class="post-comment"><div id="giscus_thread"></div><script src="https://giscus.app/client.js" data-repo="lotabout/lotabout.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkyMDU1NTQ0Nw==" data-category="Announcements" data-category-id="DIC_kwDOATmmt84ClmcD" data-mapping="pathname" data-strict="0" data-reactions-enabled="0" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async>
+</script></section></main><footer class="wrapper footer"><div class="footer-content">© 2026 <a href="/" rel="nofollow">三点水</a> · Powered by <a rel="nofollow" target="_blank" href="https://hexo.io">Hexo</a> &amp; <a target="_blank" href="https://github.com/lotabout/hexo-theme-noise">noise</a></div><div class="social"><a href="mailto:lotabout@gmail.com" target="_blank" aria-label="email"><svg width="16" height="16" viewbox="0 0 1792 1792" fill="currentColor" aria-hidden="true"><path d="M1664 1504v-768q-32 36 -69 66q-268 206 -426 338q-51 43 -83 67t-86.5 48.5t-102.5 24.5h-1h-1q-48 0 -102.5 -24.5t-86.5 -48.5t-83 -67q-158 -132 -426 -338q-37 -30 -69 -66v768q0 13 9.5 22.5t22.5 9.5h1472q13 0 22.5 -9.5t9.5 -22.5zM1664 453v-11v-13.5t-0.5 -13t-3 -12.5t-5.5 -9t-9 -7.5t-14 -2.5h-1472q-13 0 -22.5 9.5t-9.5 22.5q0 168 147 284q193 152 401 317q6 5 35 29.5t46 37.5t44.5 31.5t50.5 27.5t43 9h1h1q20 0 43 -9t50.5 -27.5t44.5 -31.5t46 -37.5t35 -29.5q208 -165 401 -317q54 -43 100.5 -115.5t46.5 -131.5zM1792 416v1088q0 66 -47 113t-113 47h-1472q-66 0 -113 -47t-47 -113v-1088q0 -66 47 -113t113 -47h1472q66 0 113 47t47 113z"></path></svg></a><a href="https://github.com/lotabout" target="_blank" aria-label="github"><svg width="13.71" height="16" viewbox="0 0 1536 1792" fill="currentColor" aria-hidden="true"><path d="M1536 896q0 251 -146.5 451.5t-378.5 277.5q-27 5 -39.5 -7t-12.5 -30v-211q0 -97 -52 -142q57 -6 102.5 -18t94 -39t81 -66.5t53 -105t20.5 -150.5q0 -121 -79 -206q37 -91 -8 -204q-28 -9 -81 11t-92 44l-38 24q-93 -26 -192 -26t-192 26q-16 -11 -42.5 -27t-83.5 -38.5t-86 -13.5q-44 113 -7 204q-79 85 -79 206q0 85 20.5 150t52.5 105t80.5 67t94 39t102.5 18q-40 36 -49 103q-21 10 -45 15t-57 5t-65.5 -21.5t-55.5 -62.5q-19 -32 -48.5 -52t-49.5 -24l-20 -3q-21 0 -29 4.5t-5 11.5t9 14t13 12l7 5q22 10 43.5 38t31.5 51l10 23q13 38 44 61.5t67 30t69.5 7t55.5 -3.5l23 -4q0 38 0.5 89t0.5 54q0 18 -13 30t-40 7q-232 -77 -378.5 -277.5t-146.5 -451.5q0 -209 103 -385.5t279.5 -279.5t385.5 -103t385.5 103t279.5 279.5t103 385.5z"></path></svg></a><a href="/atom.xml" target="_blank" aria-label="rss"><svg width="12.57" height="16" viewbox="0 0 1408 1792" fill="currentColor" aria-hidden="true"><path d="M384 1344q0 80 -56 136t-136 56t-136 -56t-56 -136t56 -136t136 -56t136 56t56 136zM896 1467q2 28 -17 48q-18 21 -47 21h-135q-25 0 -43 -16.5t-20 -41.5q-22 -229 -184.5 -391.5t-391.5 -184.5q-25 -2 -41.5 -20t-16.5 -43v-135q0 -29 21 -47q17 -17 43 -17h5q160 13 306 80.5t259 181.5q114 113 181.5 259t80.5 306zM1408 1469q2 27 -18 47q-18 20 -46 20h-143q-26 0 -44.5 -17.5t-19.5 -42.5q-12 -215 -101 -408.5t-231.5 -336t-336 -231.5t-408.5 -102q-25 -1 -42.5 -19.5t-17.5 -43.5v-143q0 -28 20 -46q18 -18 44 -18h3q262 13 501.5 120t425.5 294q187 186 294 425.5t120 501.5z"></path></svg></a></div></footer><script defer="defer" src="/js/enhance.js"></script><script async src="https://www.googletagmanager.com/gtag/js?id=#{theme.google_analytics}"></script><script>window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'UA-39956831-2');</script></body></html>
